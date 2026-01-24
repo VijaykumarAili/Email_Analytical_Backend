@@ -28,7 +28,7 @@
 
 ---
 
-## 🎯 Overview
+## Overview
 
 This project is an **AI-powered email analytics engine** designed for insurance companies to automatically process, classify, and respond to high-volume customer emails. It leverages Large Language Models (LLMs) through a multi-agent architecture to provide intelligent email management.
 
@@ -44,10 +44,10 @@ Customer service teams receive hundreds of emails daily covering:
 - Service requests
 
 **Manual processing is:**
-- ⏱️ Time-consuming
-- 🎯 Inconsistent in categorization
-- 📊 Difficult to prioritize
-- 💰 Resource-intensive
+- Time-consuming
+- Inconsistent in categorization
+- Difficult to prioritize
+- Resource-intensive
 
 ### Solution
 
@@ -61,11 +61,11 @@ An automated AI system that:
 
 ---
 
-## ✨ Features
+## Features
 
 ### Core Capabilities
 
-#### 🏷️ **Intelligent Email Classification**
+####  **Intelligent Email Classification**
 - **9 Predefined Categories:**
   - Complaint
   - Service Request
@@ -79,7 +79,7 @@ An automated AI system that:
 - **Confidence Scoring** (0.0 - 1.0)
 - **Explainable AI** - Reasoning provided for each classification
 
-#### 🔍 **Entity Extraction**
+#### **Entity Extraction**
 - **Hybrid Approach:** Pattern-based (regex) + LLM extraction
 - **6 Entity Types:**
   - Policy Number
@@ -91,7 +91,7 @@ An automated AI system that:
 - **Context Preservation** - Surrounding text captured for each entity
 - **Deduplication** - Automatic merging of duplicate entities
 
-#### ⚡ **Priority Assignment**
+#### **Priority Assignment**
 - **4 Priority Levels:** Urgent → High → Medium → Low
 - **Intelligent Rules:**
   - Urgency keyword detection
@@ -100,7 +100,7 @@ An automated AI system that:
   - Deadline awareness
 - **Numerical Scoring** (0.0 - 1.0) for granular prioritization
 
-#### 🤖 **Auto-Response Generation**
+####  **Auto-Response Generation**
 - **Context-Aware Responses** using GenAI
 - **3 Response Types:**
   - Acknowledgment - Simple receipt confirmation
@@ -109,7 +109,7 @@ An automated AI system that:
 - **Professional Tone** - Empathetic and customer-friendly
 - **Template-Free** - Dynamic generation based on context
 
-#### 👥 **Human-in-the-Loop Learning**
+####  **Human-in-the-Loop Learning**
 - **Feedback Collection:**
   - Category corrections
   - Entity corrections
@@ -119,7 +119,7 @@ An automated AI system that:
 - **Audit Trail** - Track all corrections and approvals
 - **Continuous Improvement** - Data for model refinement
 
-#### 📊 **Analytics & Dashboard**
+####  **Analytics & Dashboard**
 - **Real-time Statistics:**
   - Total emails processed
   - Category distribution
@@ -184,14 +184,14 @@ class BaseAgent(ABC):
 ```
 
 **Benefits:**
-- 🔄 Reusable base functionality
-- 📊 Automatic performance tracking
-- 🛡️ Consistent error handling
-- 🔌 Easy to add new agents
+-  Reusable base functionality
+-  Automatic performance tracking
+-  Consistent error handling
+-  Easy to add new agents
 
 ---
 
-## 💻 Technology Stack
+## Technology Stack
 
 ### Backend Framework
 - **FastAPI** - Modern, high-performance web framework
@@ -220,25 +220,25 @@ class BaseAgent(ABC):
 
 ---
 
-## 🚀 Installation
+## Installation
 
 ### Prerequisites
 
 Before you begin, ensure you have:
 
-- ✅ **Python 3.8 or higher**
+- **Python 3.8 or higher**
   ```bash
   python --version  # Should show 3.8+
   ```
 
-- ✅ **PostgreSQL 12 or higher**
+- **PostgreSQL 12 or higher**
   ```bash
   psql --version  # Should show 12+
   ```
 
-- ✅ **Ollama API access** or compatible LLM endpoint
+-  **Ollama API access** or compatible LLM endpoint
 
-- ✅ **Git** (optional, for cloning)
+- **Git** (optional, for cloning)
 
 ### Step-by-Step Installation
 
@@ -284,6 +284,21 @@ psql -U postgres
 CREATE DATABASE email_analytics;
 \q
 ```
+or use docker
+
+```powershell
+# Pull PostgreSQL image
+docker pull postgres:15
+
+# Run PostgreSQL container
+docker run --name email-analytics-db `
+  -e POSTGRES_PASSWORD=postgres `
+  -e POSTGRES_USER=postgres `
+  -e POSTGRES_DB=email_analytics `
+  -p 5432:5432 `
+  -d postgres:15
+
+```
 
 #### 5. Configure Environment Variables
 
@@ -307,7 +322,7 @@ API_RELOAD=true
 LOG_LEVEL=INFO
 ```
 
-⚠️ **Important:** Replace `YOUR_PASSWORD` with your actual PostgreSQL password
+ **Important:** Replace `YOUR_PASSWORD` with your actual PostgreSQL password
 
 #### 6. Initialize Database
 
@@ -329,7 +344,7 @@ python -c "from llm_client import LLMClient; client = LLMClient(); print('LLM OK
 
 ---
 
-## ⚙️ Configuration
+## Configuration
 
 ### Environment Variables
 
@@ -337,9 +352,9 @@ All configuration is managed through the `.env` file:
 
 | Variable | Description | Default | Required |
 |----------|-------------|---------|----------|
-| `DATABASE_URL` | PostgreSQL connection string | - | ✅ Yes |
-| `LLM_API_URL` | LLM API endpoint | - | ✅ Yes |
-| `LLM_MODEL` | Model name to use | `qwen3:8b` | ✅ Yes |
+| `DATABASE_URL` | PostgreSQL connection string | - | Yes |
+| `LLM_API_URL` | LLM API endpoint | - | Yes |
+| `LLM_MODEL` | Model name to use | `qwen3:8b` | Yes |
 | `LLM_TIMEOUT` | Request timeout (seconds) | `120` | No |
 | `API_HOST` | API server host | `0.0.0.0` | No |
 | `API_PORT` | API server port | `8002` | No |
@@ -385,7 +400,7 @@ entity_types: List[str] = [
 
 ---
 
-## 🎮 Usage
+##  Usage
 
 ### Starting the Server
 
@@ -458,7 +473,7 @@ print(response.json())
 
 ---
 
-## 📚 API Documentation
+##  API Documentation
 
 ### Base URL
 
@@ -468,7 +483,7 @@ http://localhost:8002/api
 
 ### Core Endpoints
 
-#### 1️⃣ **Process Single Email**
+#### 1. **Process Single Email**
 
 ```http
 POST /api/emails
@@ -507,7 +522,7 @@ Content-Type: application/json
 }
 ```
 
-#### 2️⃣ **Batch Process Emails**
+#### 2. **Batch Process Emails**
 
 ```http
 POST /api/emails/batch
@@ -524,7 +539,7 @@ Content-Type: application/json
 }
 ```
 
-#### 3️⃣ **List Emails (with Filters)**
+#### 3. **List Emails (with Filters)**
 
 ```http
 GET /api/emails?skip=0&limit=100&status_filter=completed&category=complaint&priority=high
@@ -537,19 +552,19 @@ GET /api/emails?skip=0&limit=100&status_filter=completed&category=complaint&prio
 - `category` - Filter by email category
 - `priority` - Filter by: `low`, `medium`, `high`, `urgent`
 
-#### 4️⃣ **Get Email Details**
+#### 4. **Get Email Details**
 
 ```http
 GET /api/emails/{email_id}
 ```
 
-#### 5️⃣ **Reprocess Email**
+#### 5. **Reprocess Email**
 
 ```http
 POST /api/emails/{email_id}/reprocess
 ```
 
-#### 6️⃣ **Submit Feedback**
+#### 6. **Submit Feedback**
 
 ```http
 POST /api/feedback
@@ -565,7 +580,7 @@ Content-Type: application/json
 }
 ```
 
-#### 7️⃣ **Approve Response**
+#### 7. **Approve Response**
 
 ```http
 POST /api/responses/approve
@@ -579,7 +594,7 @@ Content-Type: application/json
 }
 ```
 
-#### 8️⃣ **Dashboard Statistics**
+#### 8. **Dashboard Statistics**
 
 ```http
 GET /api/analytics/dashboard
@@ -606,13 +621,13 @@ GET /api/analytics/dashboard
 }
 ```
 
-#### 9️⃣ **Turnaround Trends**
+#### 9. **Turnaround Trends**
 
 ```http
 GET /api/analytics/trends?days=7
 ```
 
-#### 🔟 **Agent Performance Stats**
+#### 10. **Agent Performance Stats**
 
 ```http
 GET /api/analytics/agent-stats
@@ -627,7 +642,7 @@ GET /system/validate     # Validate all components (not implemented in current m
 
 ---
 
-## 🧪 Testing
+##  Testing
 
 ### Manual Testing via Swagger UI
 
@@ -690,11 +705,11 @@ For the test emails above, you should see:
 
 ---
 
-## 📊 Evaluation Criteria
+##  Evaluation Criteria
 
 This project addresses all evaluation parameters:
 
-### ✅ 1. Classification Accuracy
+### 1. Classification Accuracy
 
 **Target:** 85-95% accuracy
 
@@ -708,7 +723,7 @@ This project addresses all evaluation parameters:
 - Compare predictions with ground truth
 - Calculate accuracy, precision, recall
 
-### ✅ 2. Entity Extraction Precision
+### 2. Entity Extraction Precision
 
 **Target:** 90%+ for structured entities
 
@@ -722,7 +737,7 @@ This project addresses all evaluation parameters:
 - Precision for each entity type
 - Context preservation accuracy
 
-### ✅ 3. Human-in-the-Loop Learning
+###  3. Human-in-the-Loop Learning
 
 **Implementation:**
 - Feedback collection for all prediction types
@@ -736,7 +751,7 @@ This project addresses all evaluation parameters:
 - Priority adjustments
 - Response modifications
 
-### ✅ 4. Model Explainability
+###  4. Model Explainability
 
 **Implementation:**
 - Reasoning field for every prediction
@@ -749,7 +764,7 @@ This project addresses all evaluation parameters:
 - Understand why decisions were made
 - Trace the complete processing pipeline
 
-### ✅ 5. Integration Readiness
+### 5. Integration Readiness
 
 **Enterprise Features:**
 - RESTful API with OpenAPI documentation
@@ -765,7 +780,7 @@ This project addresses all evaluation parameters:
 - CRM integration via API
 - Dashboard embedding
 
-### ✅ 6. Auto-Response Generation
+###  6. Auto-Response Generation
 
 **Implementation:**
 - GenAI-powered response drafting
@@ -819,7 +834,7 @@ email-analytics-engine/
 
 ---
 
-## 📈 Performance Metrics
+## Performance Metrics
 
 ### Expected Performance
 
@@ -855,7 +870,7 @@ curl http://localhost:8002/health
 
 ---
 
-## 🔧 Troubleshooting
+##  Troubleshooting
 
 ### Common Issues
 
@@ -964,7 +979,7 @@ python main.py 2>&1 | tee app.log
 
 ---
 
-## 🚀 Future Enhancements
+## Future Enhancements
 
 ### Planned Features
 
@@ -1000,13 +1015,13 @@ python main.py 2>&1 | tee app.log
 
 ---
 
-## 📄 License
+##  License
 
 This project is created for evaluation purposes.
 
 ---
 
-## 👥 Contact & Support
+##  Contact & Support
 
 For questions or issues:
 
@@ -1017,7 +1032,7 @@ For questions or issues:
 
 ---
 
-## 🎯 Quick Reference
+##  Quick Reference
 
 ### Essential Commands
 
@@ -1048,6 +1063,6 @@ curl http://localhost:8002/api/analytics/dashboard
 
 ---
 
-**Built with ❤️ for intelligent customer service automation**
+**Built with for intelligent customer service automation**
 
 *Last Updated: January 2025*
