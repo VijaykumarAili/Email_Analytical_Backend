@@ -406,8 +406,10 @@ class AnalyticsService:
             "category_distribution": [
                 {
                     "category": cat,
-                    "count": count,
-                    "avg_confidence": float(avg_conf) if avg_conf else 0
+                    "email_count": count,
+                     "avg_processing_time_ms": 0.0, 
+                    "avg_confidence": float(avg_conf) if avg_conf else 0,
+                    "date": datetime.utcnow()   
                 }
                 for cat, count, avg_conf in category_dist
             ],
