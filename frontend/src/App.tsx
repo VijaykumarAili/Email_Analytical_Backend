@@ -1,29 +1,26 @@
-// src/App.tsx
-import React from "react";
-import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
-import { AppLayout } from "./layout/AppLayout";
-import { Home } from "./pages/Home";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import Sidebar from "./components/Sidebar";
+import DepartmentPage from "./pages/Departmentpage";
 import { Dashboard } from "./pages/Dashboard";
-import { Business } from "./pages/Business";
-import { Finance } from "./pages/Finance";
-import { Commercial } from "./pages/Commercial";
-import { Service } from "./pages/Service";
+import { Home } from "./pages/Home";
 
-const App: React.FC = () => {
+export default function App() {
   return (
-    <Router>
-      <AppLayout>
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/analytics" element={<Dashboard />} />
-          <Route path="/business" element={<Business />} />
-          <Route path="/finance" element={<Finance />} />
-          <Route path="/commercial" element={<Commercial />} />
-          <Route path="/service" element={<Service />} />
-        </Routes>
-      </AppLayout>
-    </Router>
+    <BrowserRouter>
+      <div className="flex">
+        <Sidebar />
+        <div className="ml-64 flex-1">
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/analytics" element={<Dashboard />} />
+            <Route
+              path="/department/:department"
+              element={<DepartmentPage />}
+            />
+            <Route path="*" element={<Navigate to="/department/business" />} />
+          </Routes>
+        </div>
+      </div>
+    </BrowserRouter>
   );
-};
-
-export default App;
+}

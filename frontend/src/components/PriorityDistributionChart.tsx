@@ -1,64 +1,52 @@
-// src/components/PriorityDistributionChart.tsx
-
 import React from "react";
-import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer } from "recharts";
+import { Filter } from "lucide-react";
+import { PriorityFilter as PriorityFilterType } from "../types/types";
 
-interface PriorityDistributionChartProps {
-  distribution?: Array<{
-    priority: string;
-    email_count: number;
-  }>;
+// ────────────────────────────────────────────
+// PRIORITY FILTER DROPDOWN COMPONENT
+// ────────────────────────────────────────────
+
+interface PriorityFilterProps {
+  currentFilter: PriorityFilterType;
+  onFilterChange: (filter: PriorityFilterType) => void;
 }
 
-export const PriorityDistributionChart: React.FC<
-  PriorityDistributionChartProps
-> = ({ distribution }) => {
-  // Convert object → array
-  const data = distribution
-    ? Object.entries(distribution).map(([priority, email_count]) => ({
-        priority,
-        email_count,
-      }))
-    : [];
+const PriorityFilter: React.FC<PriorityFilterProps> = ({
+  currentFilter,
+  onFilterChange,
+}) => {
+  const filters: PriorityFilterType[] = [
+    "all",
+    "low",
+    "medium",
+    "high",
+    "urgent",
+  ];
 
-  if (data.length === 0) {
-    return (
-      <div className="bg-white rounded-lg shadow p-6 text-gray-500">
-        No priority distribution data available
-      </div>
-    );
-  }
-
-  const COLORS = ["#10b981", "#3b82f6", "#f59e0b", "#ef4444"];
+  const getFilterLabel = (filter: PriorityFilterType): string => {
+    if (filter === "all") return "All Priorities";
+    return filter.charAt(0).toUpperCase() + filter.slice(1);
+  };
 
   return (
-    <div className="bg-white rounded-lg shadow p-6">
-      <h3 className="text-lg font-semibold text-gray-800 mb-4">
-        Priority Distribution
-      </h3>
-      <ResponsiveContainer width="100%" height={300}>
-        <PieChart>
-          <Pie
-            data={data}
-            dataKey="email_count"
-            nameKey="priority"
-            cx="50%"
-            cy="50%"
-            outerRadius={100}
-            label={({ payload }) =>
-              `${payload.priority}: ${payload.email_count}`
-            }
-          >
-            {data.map((_, index) => (
-              <Cell
-                key={`cell-${index}`}
-                fill={COLORS[index % COLORS.length]}
-              />
-            ))}
-          </Pie>
-          <Tooltip />
-        </PieChart>
-      </ResponsiveContainer>
+    <div className="relative inline-block">
+      <label className="block text-xs font-medium text-gray-600 mb-1">
+        <Filter className="w-3 h-3 inline mr-1" />
+        Filter by Priority
+      </label>
+      <select
+        value={currentFilter}
+        onChange={(e) => onFilterChange(e.target.value as PriorityFilterType)}
+        className="w-full px-4 py-2 bg-white border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:border-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent cursor-pointer"
+      >
+        {filters.map((filter) => (
+          <option key={filter} value={filter}>
+            {getFilterLabel(filter)}
+          </option>
+        ))}
+      </select>
     </div>
   );
 };
+
+export default PriorityFilter;

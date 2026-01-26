@@ -8,7 +8,7 @@ import { HourlyProcessedChart } from "../components/HourlyProcessedChart";
 import { MonthlyProcessedChart } from "../components/MonthlyProcessedChart";
 import { TurnaroundTrendChart } from "../components/TurnaroundTrendChart";
 import { CategoryDistributionChart } from "../components/CategoryDistributionChart";
-import { PriorityDistributionChart } from "../components/PriorityDistributionChart";
+import PriorityDistributionChart from "../components/PriorityDistributionChart";
 
 export const Dashboard: React.FC = () => {
   const [stats, setStats] = useState<DashboardStats | null>(null);
@@ -188,15 +188,11 @@ export const Dashboard: React.FC = () => {
               distribution={stats.category_distribution}
             />
           )}
-          {stats &&
-            (() => {
-              const { priority_distribution } = stats;
-              return (
-                <PriorityDistributionChart
-                  distribution={priority_distribution}
-                />
-              );
-            })()}
+          {stats && (
+            <PriorityDistributionChart
+              distribution={stats.priority_distribution}
+            />
+          )}
         </div>
       </div>
     </div>
