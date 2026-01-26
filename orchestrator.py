@@ -3,6 +3,7 @@ from agents.classification_agent import ClassificationAgent
 from agents.entity_extraction_agent import EntityExtractionAgent
 from agents.prioritization_agent import PrioritizationAgent
 from agents.response_generation_agent import ResponseGenerationAgent
+from agents.routing_agent import RoutingAgent
 from llm_client import LLMClient
 import logging
 import time
@@ -29,6 +30,7 @@ class EmailProcessingOrchestrator:
         self.classification_agent = ClassificationAgent(llm_client=self.llm_client)
         self.entity_extraction_agent = EntityExtractionAgent(llm_client=self.llm_client)
         self.prioritization_agent = PrioritizationAgent(llm_client=self.llm_client)
+        self.routing_agent = RoutingAgent(llm_client=self.llm_client)
         self.response_generation_agent = ResponseGenerationAgent(llm_client=self.llm_client)
         
         logger.info("EmailProcessingOrchestrator initialized with all agents")
@@ -70,7 +72,7 @@ class EmailProcessingOrchestrator:
             
             classification = classification_result["result"]
             
-            # Step 2: Entity Extraction (parallel conceptually, but sequential for simplicity)
+            # Step 2: Entity Extraction
             logger.info("Step 2: Running entity extraction")
             entity_result = self.entity_extraction_agent.execute(email_data)
             processing_log.append(entity_result)
@@ -80,7 +82,7 @@ class EmailProcessingOrchestrator:
             
             entities = entity_result["result"]
             
-            # Step 3: Prioritization (needs classification and entities)
+            # Step 3: Prioritization
             logger.info("Step 3: Running prioritization")
             prioritization_input = {
                 **email_data,
@@ -94,16 +96,40 @@ class EmailProcessingOrchestrator:
                 raise Exception(f"Prioritization failed: {prioritization_result['error']}")
             
             prioritization = prioritization_result["result"]
+
+            # Step 4: Routing (New Step)
+            logger.info("Step 4: Running routing")
+            routing_input = {
+                **email_data,
+                "category": classification["category"],
+                "priority": prioritization["priority"],
+                "entities": entities["entities"]
+            }
+            routing_result = self.routing_agent.execute(routing_input)
+            processing_log.append(routing_result)
+
+            if routing_result["status"] != "success":
+                # Don't fail the whole pipeline for routing failure, fallback to General
+                logger.warning(f"Routing failed: {routing_result['error']}. Using default.")
+                routing_data = {
+                    "department": "General",
+                    "team_id": "GEN_FALLBACK",
+                    "routing_reason": "Routing agent failure",
+                    "confidence": 0.0
+                }
+            else:
+                routing_data = routing_result["result"]
             
-            # Step 4: Response Generation (optional)
+            # Step 5: Response Generation (Now Step 5)
             response = None
             if generate_response:
-                logger.info("Step 4: Generating response")
+                logger.info("Step 5: Generating response")
                 response_input = {
                     **email_data,
                     "category": classification["category"],
                     "priority": prioritization["priority"],
-                    "entities": entities["entities"]
+                    "entities": entities["entities"],
+                    "department": routing_data["department"] # Pass department context to response generator
                 }
                 response_result = self.response_generation_agent.execute(response_input)
                 processing_log.append(response_result)
@@ -122,6 +148,7 @@ class EmailProcessingOrchestrator:
                 "classification": classification,
                 "entities": entities,
                 "prioritization": prioritization,
+                "routing": routing_data,
                 "response": response,
                 "processing_time_ms": total_time_ms,
                 "processing_log": processing_log
@@ -149,13 +176,6 @@ class EmailProcessingOrchestrator:
     ) -> List[Dict[str, Any]]:
         """
         Process multiple emails in batch
-        
-        Args:
-            emails: List of email dictionaries with 'subject' and 'body'
-            generate_responses: Whether to generate auto-responses
-            
-        Returns:
-            List of processing results
         """
         logger.info(f"Starting batch processing of {len(emails)} emails")
         
@@ -182,9 +202,6 @@ class EmailProcessingOrchestrator:
     def get_agent_stats(self) -> Dict[str, Any]:
         """
         Get performance statistics for all agents
-        
-        Returns:
-            Dictionary with agent statistics
         """
         return {
             "classification_agent": {
@@ -196,6 +213,9 @@ class EmailProcessingOrchestrator:
             "prioritization_agent": {
                 "avg_execution_time_ms": self.prioritization_agent.get_avg_execution_time()
             },
+            "routing_agent": {
+                "avg_execution_time_ms": self.routing_agent.get_avg_execution_time()
+            },
             "response_generation_agent": {
                 "avg_execution_time_ms": self.response_generation_agent.get_avg_execution_time()
             }
@@ -204,9 +224,6 @@ class EmailProcessingOrchestrator:
     def validate_system(self) -> Dict[str, bool]:
         """
         Validate all agents and system connectivity
-        
-        Returns:
-            Dictionary with validation results for each component
         """
         logger.info("Running system validation")
         
@@ -215,5 +232,6 @@ class EmailProcessingOrchestrator:
             "classification_agent": self.classification_agent.validate(),
             "entity_extraction_agent": self.entity_extraction_agent.validate(),
             "prioritization_agent": self.prioritization_agent.validate(),
+            "routing_agent": self.routing_agent.validate(),
             "response_generation_agent": self.response_generation_agent.validate()
         }

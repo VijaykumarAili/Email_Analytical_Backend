@@ -375,15 +375,7 @@ async def test_process_email(
     body: str,
     generate_response: bool = True
 ):
-    """
-    Test email processing without saving to database
-    
-    - **subject**: Email subject
-    - **body**: Email body
-    - **generate_response**: Whether to generate auto-response
-    
-    Useful for testing the processing pipeline
-    """
+    """Test email processing without saving to database"""
     try:
         result = orchestrator.process_email(
             subject=subject,
@@ -397,6 +389,7 @@ async def test_process_email(
                 "classification": result["classification"],
                 "entities": result["entities"],
                 "prioritization": result["prioritization"],
+                "routing": result.get("routing"),  # Added routing info
                 "response": result.get("response"),
                 "processing_time_ms": result["processing_time_ms"],
                 "status": result["status"]

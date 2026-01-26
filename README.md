@@ -1063,6 +1063,10 @@ curl http://localhost:8002/api/analytics/dashboard
 
 ---
 
+# Open any terminal and run:
+docker start email-db-container
+docker ps
+docker update --restart always email-db-container
 **Built with for intelligent customer service automation**
 
 *Last Updated: January 2025*

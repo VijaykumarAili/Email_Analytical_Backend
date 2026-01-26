@@ -84,6 +84,18 @@ class EmailResponseData(BaseModel):
     class Config:
         from_attributes = True
 
+class EmailRoutingResponse(BaseModel):
+    """Schema for email routing decision"""
+    id: int
+    email_id: int
+    department: str
+    team_id: Optional[str]
+    routing_reason: Optional[str]
+    confidence: Optional[float]
+    created_at: datetime
+
+    class Config:
+        from_attributes = True
 
 class ProcessingLogResponse(BaseModel):
     """Schema for processing log"""
@@ -151,6 +163,12 @@ class PrioritizationResult(BaseModel):
     priority_score: float
     reasoning: Optional[str] = None
 
+class RoutingResult(BaseModel):
+    """Result from routing agent"""
+    department: str
+    team_id: str
+    routing_reason: str
+    confidence: float = 1.0
 
 class ResponseGenerationResult(BaseModel):
     """Result from response generation agent"""
@@ -165,6 +183,7 @@ class OrchestratorResult(BaseModel):
     classification: ClassificationResult
     entities: EntityExtractionResult
     prioritization: PrioritizationResult
+    routing: Optional[RoutingResult] = None
     response: Optional[ResponseGenerationResult] = None
     processing_time_ms: float
     status: str

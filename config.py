@@ -1,13 +1,13 @@
 from pydantic_settings import BaseSettings
 from functools import lru_cache
-from typing import List
+from typing import List, Dict
 
 
 class Settings(BaseSettings):
     """Application settings and configuration"""
     
     # Database
-    database_url: str = "postgresql://user:password@localhost:5432/email_analytics"
+    database_url: str = "postgresql+psycopg2://postgres:postgres123@localhost:5432/email_analytics"
     
     # Redis
     redis_url: str = "redis://localhost:6379/0"
@@ -39,6 +39,7 @@ class Settings(BaseSettings):
         "general_inquiry",
         "premium_payment",
         "claim_request",
+        "legal_threat",
         "other"
     ]
     
@@ -54,6 +55,30 @@ class Settings(BaseSettings):
         "date",
         "amount"
     ]
+
+    # Organization Departments
+    departments: List[str] = [
+        "Customer Service",
+        "Business Department",
+        "Claims Department",
+        "Customer Experience Team",
+        "Escalation Desk",
+        "IT Support",
+        "Legal & Compliance"
+    ]
+
+    # Default Category -> Department Mapping
+    department_map: Dict[str, str] = {
+        "premium_payment": "Business Department",
+        "surrender": "Business Department",
+        "policy_revival": "Business Department",
+        "claim_request": "Claims Department",
+        "address_change": "Customer Service",
+        "general_inquiry": "Customer Service",
+        "service_request": "Customer Service",
+        "complaint": "Customer Experience Team",
+        "legal_threat": "Legal & Compliance"
+    }
     
     class Config:
         env_file = ".env"
