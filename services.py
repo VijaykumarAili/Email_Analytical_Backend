@@ -3,7 +3,7 @@ from sqlalchemy import func, and_
 from typing import List, Dict, Any, Optional
 from datetime import datetime, timedelta
 from models import (
-    Email, EmailEntity, EmailResponse, ProcessingLog,
+    Email, EmailEntity, EmailResponse, EmailRouting, ProcessingLog,
     FeedbackCorrection, CategoryStats, EmailStatus, PriorityLevel
 )
 from schemas import (
@@ -34,18 +34,7 @@ class EmailService:
         email_data: EmailCreate,
         process_immediately: bool = True
     ) -> Email:
-        """
-        Create new email and optionally process it
-        
-        Args:
-            db: Database session
-            email_data: Email data
-            process_immediately: Whether to process email immediately
-            
-        Returns:
-            Created email object
-        """
-        # Create email record
+        """Create new email and optionally process it"""
         email = Email(
             subject=email_data.subject,
             body=email_data.body,
@@ -62,7 +51,6 @@ class EmailService:
         
         logger.info(f"Created email ID: {email.id}")
         
-        # Process email if requested
         if process_immediately:
             self.process_email(db, email.id)
         
@@ -74,17 +62,7 @@ class EmailService:
         batch_data: EmailBatchCreate,
         process_immediately: bool = True
     ) -> List[Email]:
-        """
-        Create multiple emails in batch
-        
-        Args:
-            db: Database session
-            batch_data: Batch email data
-            process_immediately: Whether to process emails immediately
-            
-        Returns:
-            List of created emails
-        """
+        """Create multiple emails in batch"""
         emails = []
         
         for email_data in batch_data.emails:
@@ -104,7 +82,6 @@ class EmailService:
         
         logger.info(f"Created batch of {len(emails)} emails")
         
-        # Process emails if requested
         if process_immediately:
             for email in emails:
                 db.refresh(email)
@@ -114,14 +91,7 @@ class EmailService:
     
     def process_email(self, db: Session, email_id: int) -> Dict[str, Any]:
         """
-        Process email through orchestrator
-        
-        Args:
-            db: Database session
-            email_id: Email ID
-            
-        Returns:
-            Processing result
+        Process email through orchestrator and save all results including routing
         """
         email = db.query(Email).filter(Email.id == email_id).first()
         if not email:
@@ -162,6 +132,18 @@ class EmailService:
                     )
                     db.add(email_entity)
                 
+                # Store Routing Decision (NEW)
+                if result.get("routing"):
+                    routing_data = result["routing"]
+                    email_routing = EmailRouting(
+                        email_id=email.id,
+                        department=routing_data["department"],
+                        team_id=routing_data.get("team_id"),
+                        routing_reason=routing_data.get("routing_reason"),
+                        confidence=routing_data.get("confidence")
+                    )
+                    db.add(email_routing)
+
                 # Store response if generated
                 if result.get("response"):
                     response_data = result["response"]
@@ -231,20 +213,7 @@ class EmailService:
         category: Optional[str] = None,
         priority: Optional[PriorityLevel] = None
     ) -> EmailListResponse:
-        """
-        List emails with filtering and pagination
-        
-        Args:
-            db: Database session
-            skip: Number of records to skip
-            limit: Maximum number of records to return
-            status: Filter by status
-            category: Filter by category
-            priority: Filter by priority
-            
-        Returns:
-            Paginated email list
-        """
+        """List emails with filtering and pagination"""
         query = db.query(Email)
         
         # Apply filters
@@ -273,16 +242,7 @@ class EmailService:
         db: Session,
         feedback_data: FeedbackCorrectionCreate
     ) -> FeedbackCorrection:
-        """
-        Add human feedback/correction
-        
-        Args:
-            db: Database session
-            feedback_data: Feedback data
-            
-        Returns:
-            Created feedback correction
-        """
+        """Add human feedback/correction"""
         feedback = FeedbackCorrection(
             email_id=feedback_data.email_id,
             correction_type=feedback_data.correction_type,
@@ -306,16 +266,7 @@ class EmailService:
         db: Session,
         approval_data: ResponseApproval
     ) -> EmailResponse:
-        """
-        Approve or modify auto-generated response
-        
-        Args:
-            db: Database session
-            approval_data: Approval data
-            
-        Returns:
-            Updated email response
-        """
+        """Approve or modify auto-generated response"""
         response = db.query(EmailResponse).filter(
             EmailResponse.email_id == approval_data.email_id
         ).first()
@@ -340,18 +291,10 @@ class EmailService:
 
 class AnalyticsService:
     """Service for analytics and dashboard data"""
-    
+    # (No changes needed for AnalyticsService unless you want to chart department stats)
     @staticmethod
     def get_dashboard_stats(db: Session) -> Dict[str, Any]:
-        """
-        Get dashboard statistics
-        
-        Args:
-            db: Database session
-            
-        Returns:
-            Dashboard statistics
-        """
+        """Get dashboard statistics"""
         # Total counts
         total_emails = db.query(func.count(Email.id)).scalar()
         processed_emails = db.query(func.count(Email.id)).filter(
@@ -426,16 +369,7 @@ class AnalyticsService:
         db: Session,
         days: int = 7
     ) -> List[Dict[str, Any]]:
-        """
-        Get turnaround time trend
-        
-        Args:
-            db: Database session
-            days: Number of days to include
-            
-        Returns:
-            List of daily statistics
-        """
+        """Get turnaround time trend"""
         start_date = datetime.utcnow() - timedelta(days=days)
         
         trend_data = db.query(

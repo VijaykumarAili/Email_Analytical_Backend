@@ -31,6 +31,7 @@ Guidelines:
 - general_inquiry: General questions about policies or services
 - premium_payment: Questions or issues about premium payments
 - claim_request: Insurance claim submissions or inquiries
+- legal_threat: Emails containing legal threats or mentions of legal action
 - other: Emails that don't fit the above categories
 
 Analyze the email subject and body carefully. Consider:

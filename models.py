@@ -46,6 +46,7 @@ class Email(Base):
 
     entities = relationship("EmailEntity", back_populates="email", cascade="all, delete-orphan")
     response = relationship("EmailResponse", back_populates="email", uselist=False, cascade="all, delete-orphan")
+    routing = relationship("EmailRouting", back_populates="email", uselist=False, cascade="all, delete-orphan")
     processing_logs = relationship("ProcessingLog", back_populates="email", cascade="all, delete-orphan")
 
     created_at = Column(DateTime, default=datetime.utcnow)
@@ -73,6 +74,22 @@ class EmailEntity(Base):
     
     created_at = Column(DateTime, default=datetime.utcnow)
 
+class EmailRouting(Base):
+    """Routing decisions for emails"""
+    __tablename__ = "email_routing"
+    
+    id = Column(Integer, primary_key=True, index=True)
+    email_id = Column(Integer, ForeignKey("emails.id"), nullable=False, unique=True, index=True)
+    
+    department = Column(String(100), nullable=False, index=True)
+    team_id = Column(String(100), nullable=True)
+    routing_reason = Column(Text, nullable=True)
+    confidence = Column(Float, nullable=True)
+    
+    # Relationship
+    email = relationship("Email", back_populates="routing")
+    
+    created_at = Column(DateTime, default=datetime.utcnow)
 
 class EmailResponse(Base):
     """Auto-generated responses for emails"""
