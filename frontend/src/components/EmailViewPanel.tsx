@@ -20,6 +20,7 @@ const EmailViewPanel: React.FC<EmailViewPanelProps> = ({
 }) => {
   const [isSending, setIsSending] = useState(false);
   const [hasSent, setHasSent] = useState(false);
+  const [sendError, setSendError] = useState<string | null>(null);
 
   if (!email) return null;
 
@@ -29,11 +30,19 @@ const EmailViewPanel: React.FC<EmailViewPanelProps> = ({
     if (!sendState.canSend || isSending || hasSent) return;
 
     setIsSending(true);
+    setSendError(null);
+
     try {
       await onSend(email.id);
       setHasSent(true);
+
+      // Close panel after 1.5 seconds on successful send
+      setTimeout(() => {
+        onClose();
+      }, 1500);
     } catch (error) {
       console.error("Failed to send email:", error);
+      setSendError("Failed to send. Please try again.");
     } finally {
       setIsSending(false);
     }
@@ -194,10 +203,16 @@ const EmailViewPanel: React.FC<EmailViewPanelProps> = ({
           <div className="border-t border-gray-200 pt-6">
             <div className="flex items-center justify-between">
               <div className="text-sm text-gray-600">
-                {sendState.disabledReason && !hasSent && (
+                {sendState.disabledReason && !sendError && !hasSent && (
                   <span className="flex items-center text-amber-700">
                     <AlertCircle className="w-4 h-4 mr-2" />
                     {sendState.disabledReason}
+                  </span>
+                )}
+                {sendError && (
+                  <span className="flex items-center text-red-700">
+                    <AlertCircle className="w-4 h-4 mr-2" />
+                    {sendError}
                   </span>
                 )}
                 {hasSent && (

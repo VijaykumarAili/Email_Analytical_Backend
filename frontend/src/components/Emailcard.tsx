@@ -20,6 +20,7 @@ const EmailCard: React.FC<EmailCardProps> = ({
 }) => {
   const [isSending, setIsSending] = useState(false);
   const [hasSent, setHasSent] = useState(false);
+  const [sendError, setSendError] = useState<string | null>(null);
 
   const visibility = determineEmailVisibility(email, currentDepartment);
 
@@ -31,11 +32,14 @@ const EmailCard: React.FC<EmailCardProps> = ({
     if (!visibility.canSend || isSending || hasSent) return;
 
     setIsSending(true);
+    setSendError(null);
+
     try {
       await onSend(email.id);
       setHasSent(true);
     } catch (error) {
       console.error("Failed to send email:", error);
+      setSendError("Failed to send. Please try again.");
     } finally {
       setIsSending(false);
     }
@@ -134,10 +138,16 @@ const EmailCard: React.FC<EmailCardProps> = ({
         {/* Send Button */}
         <div className="flex items-center justify-between">
           <div className="text-xs text-gray-500">
-            {visibility.disabledReason && (
+            {visibility.disabledReason && !sendError && !hasSent && (
               <span className="flex items-center">
                 <AlertCircle className="w-3 h-3 mr-1" />
                 {visibility.disabledReason}
+              </span>
+            )}
+            {sendError && (
+              <span className="flex items-center text-red-600">
+                <AlertCircle className="w-3 h-3 mr-1" />
+                {sendError}
               </span>
             )}
             {hasSent && (

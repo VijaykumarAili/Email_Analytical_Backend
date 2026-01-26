@@ -7,8 +7,7 @@ class Settings(BaseSettings):
     """Application settings and configuration"""
     
     # Database
-    database_url: str = "postgresql+psycopg2://postgres:postgres123@localhost:5432/email_analytics"
-    
+    database_url: str = "postgresql+psycopg2://postgres:postgres123@localhost:5432/email_analytics"    
     # Redis
     redis_url: str = "redis://localhost:6379/0"
     

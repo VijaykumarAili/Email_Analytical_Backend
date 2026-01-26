@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useParams, Navigate } from "react-router-dom";
-import { Briefcase, Headphones, TrendingUp } from "lucide-react";
+import { Briefcase, Headphones, TrendingUp, RefreshCw } from "lucide-react";
 
 import {
   Department,
@@ -8,7 +8,8 @@ import {
   PriorityFilter as PriorityFilterType,
 } from "../types/types";
 
-import { mockEmails } from "../utils/MockData";
+import { emailAPI } from "../api/emails";
+import { normalizeEmailDepartment } from "../utils/departmentMapper";
 import PriorityFilter from "../components/PriorityFilter";
 import InboxTable from "../components/InboxTable";
 import EmailViewPanel from "../components/EmailViewPanel";
@@ -68,28 +69,72 @@ const DepartmentPage: React.FC = () => {
 
   const [emails, setEmails] = useState<Email[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [priorityFilter, setPriorityFilter] =
     useState<PriorityFilterType>("all");
   const [selectedEmail, setSelectedEmail] = useState<Email | null>(null);
+  const [isRefreshing, setIsRefreshing] = useState(false);
 
-  // Fetch emails when department changes
-  useEffect(() => {
-    setLoading(true);
+  // Fetch emails from backend
+  const fetchEmails = async () => {
+    try {
+      setError(null);
+      const fetchedEmails = await emailAPI.getEmails();
 
-    const timer = setTimeout(() => {
-      setEmails(mockEmails);
+      // Normalize emails to include department from routing
+      const normalized = fetchedEmails.map(normalizeEmailDepartment);
+
+      setEmails(normalized);
+    } catch (err) {
+      console.error("Failed to fetch emails:", err);
+      setError("Failed to load emails. Please try again.");
+    } finally {
       setLoading(false);
-    }, 500);
-
-    return () => clearTimeout(timer);
-  }, [department]);
-
-  const handleSendEmail = async (emailId: number) => {
-    await new Promise((resolve) => setTimeout(resolve, 1000));
-    console.log(`Sending email ${emailId} via backend API`);
+      setIsRefreshing(false);
+    }
   };
 
-  // Filter emails
+  // Initial fetch when component mounts or department changes
+  useEffect(() => {
+    setLoading(true);
+    fetchEmails();
+  }, [department]);
+
+  // Auto-refresh every 5 seconds to catch processing status changes
+  useEffect(() => {
+    const interval = setInterval(() => {
+      fetchEmails();
+    }, 5000);
+
+    return () => clearInterval(interval);
+  }, []);
+
+  // Manual refresh handler
+  const handleRefresh = () => {
+    setIsRefreshing(true);
+    fetchEmails();
+  };
+
+  // Send email handler
+  const handleSendEmail = async (emailId: number) => {
+    try {
+      await emailAPI.sendEmail(emailId);
+
+      // Refresh emails to get updated status
+      await fetchEmails();
+
+      // Close the panel if it's open
+      if (selectedEmail && selectedEmail.id === emailId) {
+        setSelectedEmail(null);
+      }
+    } catch (err) {
+      console.error("Failed to send email:", err);
+      alert("Failed to send email. Please try again.");
+      throw err; // Re-throw so EmailCard/EmailViewPanel can handle UI state
+    }
+  };
+
+  // Filter emails by department and priority
   const departmentEmails = emails.filter(
     (email) => email.department === department,
   );
@@ -104,18 +149,34 @@ const DepartmentPage: React.FC = () => {
       <div className="max-w-7xl mx-auto px-6 py-8">
         {/* Header */}
         <div className="mb-8">
-          <div className="flex items-center space-x-3 mb-3">
-            <div
-              className={`w-12 h-12 ${config.bgColor} rounded-lg flex items-center justify-center ${config.textColor}`}
+          <div className="flex items-center justify-between mb-3">
+            <div className="flex items-center space-x-3">
+              <div
+                className={`w-12 h-12 ${config.bgColor} rounded-lg flex items-center justify-center ${config.textColor}`}
+              >
+                <Icon size={28} />
+              </div>
+              <div>
+                <h1 className="text-3xl font-bold text-gray-900">
+                  {config.title}
+                </h1>
+                <p className="text-gray-600 text-sm mt-1">
+                  {config.description}
+                </p>
+              </div>
+            </div>
+
+            {/* Refresh Button */}
+            <button
+              onClick={handleRefresh}
+              disabled={isRefreshing}
+              className="flex items-center space-x-2 px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors disabled:opacity-50"
             >
-              <Icon size={28} />
-            </div>
-            <div>
-              <h1 className="text-3xl font-bold text-gray-900">
-                {config.title}
-              </h1>
-              <p className="text-gray-600 text-sm mt-1">{config.description}</p>
-            </div>
+              <RefreshCw
+                className={`w-4 h-4 ${isRefreshing ? "animate-spin" : ""}`}
+              />
+              <span className="text-sm font-medium">Refresh</span>
+            </button>
           </div>
         </div>
 
@@ -155,15 +216,30 @@ const DepartmentPage: React.FC = () => {
           />
         </div>
 
+        {/* Error Message */}
+        {error && (
+          <div className="bg-red-50 border border-red-200 rounded-lg p-4 mb-6">
+            <p className="text-red-800 text-sm">{error}</p>
+            <button
+              onClick={handleRefresh}
+              className="mt-2 text-sm text-red-600 hover:text-red-700 underline"
+            >
+              Try again
+            </button>
+          </div>
+        )}
+
         {/* Inbox */}
         {loading ? (
           <Loader />
+        ) : filteredEmails.length === 0 ? (
+          <EmptyState department={department} />
         ) : (
           <InboxTable emails={filteredEmails} onViewEmail={setSelectedEmail} />
         )}
       </div>
 
-      {/* Email View */}
+      {/* Email View Panel */}
       <EmailViewPanel
         email={selectedEmail}
         onClose={() => setSelectedEmail(null)}
@@ -198,5 +274,19 @@ const Loader = () => (
   <div className="bg-white rounded-lg border border-gray-200 p-12 text-center">
     <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
     <p className="text-gray-500 mt-4">Loading emails...</p>
+  </div>
+);
+
+const EmptyState = ({ department }: { department: Department }) => (
+  <div className="bg-white rounded-lg border border-gray-200 p-12 text-center">
+    <div className="text-gray-400 mb-4">
+      <Briefcase className="w-16 h-16 mx-auto" />
+    </div>
+    <h3 className="text-lg font-semibold text-gray-900 mb-2">
+      No emails in {department} department
+    </h3>
+    <p className="text-gray-600 text-sm">
+      Emails will appear here once they are routed to this department.
+    </p>
   </div>
 );
