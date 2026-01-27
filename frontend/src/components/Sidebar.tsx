@@ -9,11 +9,21 @@ const Sidebar = () => {
 
   return (
     <div className="w-64 h-screen bg-gray-900 text-white fixed">
+      {/* Logo / Title */}
       <div className="p-6 border-b border-gray-800">
-        <h2 className="text-2xl font-bold">EmailIQ</h2>
+        <NavLink
+          to="/"
+          className="text-2xl font-bold hover:text-blue-400 transition"
+        >
+          Email
+        </NavLink>
       </div>
 
       <nav className="p-4 space-y-2">
+        <NavLink to="/" className={navLinkClass}>
+          <TrendingUp size={20} className="mr-3" /> Home
+        </NavLink>
+
         <NavLink to="/department/business" className={navLinkClass}>
           <Briefcase size={20} className="mr-3" /> Business
         </NavLink>
@@ -24,6 +34,10 @@ const Sidebar = () => {
 
         <NavLink to="/department/commercial" className={navLinkClass}>
           <TrendingUp size={20} className="mr-3" /> Commercial
+        </NavLink>
+
+        <NavLink to="/dashboard" className={navLinkClass}>
+          <TrendingUp size={20} className="mr-3" /> Dashboard
         </NavLink>
       </nav>
     </div>

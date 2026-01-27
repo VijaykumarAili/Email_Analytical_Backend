@@ -17,6 +17,7 @@ export default function App() {
               path="/department/:department"
               element={<DepartmentPage />}
             />
+            <Route path="/Dashboard" element={<Dashboard />} />
             <Route path="*" element={<Navigate to="/department/business" />} />
           </Routes>
         </div>

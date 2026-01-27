@@ -21,8 +21,9 @@ export const Dashboard: React.FC = () => {
     const fetchData = async () => {
       try {
         setLoading(true);
+        setError(null);
 
-        // Fetch all data independently, catching individual errors
+        // Fetch all data in parallel, catching individual errors
         const [statsResult, trendsResult, emailsResult] =
           await Promise.allSettled([
             analyticsAPI.getDashboardStats(),
@@ -46,7 +47,7 @@ export const Dashboard: React.FC = () => {
 
         // Handle emails
         if (emailsResult.status === "fulfilled") {
-          setEmails(emailsResult.value.items);
+          setEmails(emailsResult.value.emails);
         } else {
           console.error("Failed to fetch emails:", emailsResult.reason);
         }
@@ -86,7 +87,7 @@ export const Dashboard: React.FC = () => {
     );
   }
 
-  if (error) {
+  if (error && !stats && trends.length === 0 && emails.length === 0) {
     return (
       <div className="min-h-screen bg-gray-50 p-6">
         <div className="max-w-7xl mx-auto">
