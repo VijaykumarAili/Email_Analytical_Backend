@@ -1069,4 +1069,18 @@ docker ps
 docker update --restart always email-db-container
 **Built with for intelligent customer service automation**
 
+- netstat -ano | findstr :5432
+- taskkill /F /PID 123
+- docker stop $(docker ps -aq)
+- docker system prune -f
+
+- docker run --name email-db-container `
+  -e POSTGRES_USER=postgres `
+  -e POSTGRES_PASSWORD=postgres123 `
+  -e POSTGRES_DB=email_analytics `
+  -p 5432:5432 `
+  -d postgres
+ # Database
+DATABASE_URL=postgresql+psycopg2://postgres:postgres123@localhost:5432/email_analytics
+
 *Last Updated: January 2025*

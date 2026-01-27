@@ -12,8 +12,11 @@ interface InboxTableProps {
 }
 
 const InboxTable: React.FC<InboxTableProps> = ({ emails, onViewEmail }) => {
+  // Added a default case and handled null/undefined priority
   const getPriorityColor = (priority: Priority): string => {
-    switch (priority) {
+    if (!priority) return "bg-gray-100 text-gray-800 border-gray-300";
+    
+    switch (priority.toLowerCase()) {
       case "urgent":
         return "bg-red-100 text-red-800 border-red-300";
       case "high":
@@ -22,10 +25,14 @@ const InboxTable: React.FC<InboxTableProps> = ({ emails, onViewEmail }) => {
         return "bg-yellow-100 text-yellow-800 border-yellow-300";
       case "low":
         return "bg-green-100 text-green-800 border-green-300";
+      default:
+        return "bg-gray-100 text-gray-800 border-gray-300";
     }
   };
 
+  // Added safety check for null/undefined confidence
   const formatConfidence = (confidence: number): string => {
+    if (confidence === null || confidence === undefined) return "0%";
     return `${(confidence * 100).toFixed(0)}%`;
   };
 
@@ -67,14 +74,16 @@ const InboxTable: React.FC<InboxTableProps> = ({ emails, onViewEmail }) => {
               <tr key={email.id} className="hover:bg-gray-50 transition-colors">
                 <td className="px-6 py-4">
                   <div className="text-sm font-medium text-gray-900">
-                    {email.sender_email}
+                    {email.sender_email || "No Email Provided"}
                   </div>
                   <div className="text-xs text-gray-500 mt-1">
-                    {email.subject}
+                    {email.subject || "(No Subject)"}
                   </div>
                 </td>
                 <td className="px-6 py-4">
-                  <div className="text-sm text-gray-900">{email.category}</div>
+                  <div className="text-sm text-gray-900">
+                    {email.category || "Uncategorized"}
+                  </div>
                 </td>
                 <td className="px-6 py-4">
                   <div className="text-sm text-gray-900">
@@ -84,10 +93,11 @@ const InboxTable: React.FC<InboxTableProps> = ({ emails, onViewEmail }) => {
                 <td className="px-6 py-4">
                   <span
                     className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium border ${getPriorityColor(
-                      email.priority,
+                      email.priority
                     )}`}
                   >
-                    {email.priority.toUpperCase()}
+                    {/* Fixed the crash: added optional chaining and fallback */}
+                    {email.priority?.toUpperCase() || "PENDING"}
                   </span>
                 </td>
                 <td className="px-6 py-4 text-center">
